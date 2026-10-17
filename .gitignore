@@ -1,0 +1,19 @@
+# 환경변수
+.env
+.env.*
+!.env.example
+
+# OS
+.DS_Store
+Thumbs.db
+
+# 에디터
+.vscode/
+.idea/
+
+# 빌드/의존성
+node_modules/
+dist/
+build/
+__pycache__/
+*.log
