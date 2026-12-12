@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2027 캘린더 - 미쉐린 복싱 캘린더</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+            background: linear-gradient(135deg, #FFFBF5 0%, #F5FFFE 50%, #FFF5F7 100%);
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 60px;
+            position: relative;
+            min-height: 220px;
+        }
+
+        .header h1 {
+            font-size: 72px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #FFC93C 0%, #FF8B9E 50%, #A8E6CF 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            letter-spacing: -2px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .header p {
+            display: none;
+        }
+
+        /* 고급스러운 배경 */
+        .space-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 200px;
+            background: linear-gradient(135deg, #FFE5A8 0%, #FFD4E5 25%, #E0D7F0 50%, #D4F4E9 75%, #FFEAA7 100%);
+            border-radius: 20px;
+            overflow: hidden;
+            z-index: 0;
+            box-shadow: 0 10px 40px rgba(255, 201, 60, 0.15);
+        }
+
+        /* 데코레이션 원형 패턴 */
+        .deco-circle {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.1;
+        }
+
+        .circle-1 {
+            width: 300px;
+            height: 300px;
+            background: linear-gradient(135deg, #FFC93C, #FF8B9E);
+            top: -100px;
+            left: -50px;
+        }
+
+        .circle-2 {
+            width: 250px;
+            height: 250px;
+            background: linear-gradient(135deg, #A8E6CF, #FFD4E5);
+            bottom: -80px;
+            right: -50px;
+        }
+
+        /* 별 배경 (부드러운 버전) */
+        .star {
+            display: none;
+        }
+
+        /* 우주선 (숨김) */
+        .spaceship {
+            display: none;
+        }
+
+        .spaceship-body {
+            display: none;
+        }
+
+        .spaceship-nose {
+            display: none;
+        }
+
+        .spaceship-body-part {
+            display: none;
+        }
+
+        .main-body {
+            display: none;
+        }
+
+        .wing-left {
+            display: none;
+        }
+
+        .wing-right {
+            display: none;
+        }
+
+        .engine-flame {
+            display: none;
+        }
+
+        .engine-right {
+            display: none;
+        }
+
+        @keyframes flame-pulse {
+            0%, 100% { height: 15px; opacity: 0.8; }
+            50% { height: 20px; opacity: 1; }
+        }
+
+        @keyframes spaceship-fly {
+            0% { opacity: 0; }
+            100% { opacity: 0; }
+        }
+
+        @keyframes spaceship-fly-2 {
+            0% { opacity: 0; }
+            100% { opacity: 0; }
+        }
+
+
+        /* 액션 버튼들 */
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 16px;
+            position: relative;
+            z-index: 10;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 16px;
+            background: linear-gradient(135deg, rgba(255, 201, 60, 0.9), rgba(255, 212, 106, 0.9));
+            color: white;
+            border: none;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(255, 201, 60, 0.25);
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255, 201, 60, 0.35);
+        }
+
+        .action-btn:active {
+            transform: translateY(0);
+        }
+
+        /* ===== 메모장(memo.html) 연동 ===== */
+        a.action-btn { text-decoration: none; }
+        .action-btn.memo-link {
+            background: linear-gradient(135deg, rgba(255, 139, 158, 0.9), rgba(255, 184, 198, 0.9));
+            box-shadow: 0 4px 12px rgba(255, 139, 158, 0.3);
+        }
+        .action-btn.memo-link:hover { box-shadow: 0 6px 16px rgba(255, 139, 158, 0.45); }
+        .action-btn.home-link {
+            background: linear-gradient(135deg, rgba(120, 200, 170, 0.95), rgba(168, 230, 207, 0.95));
+            box-shadow: 0 4px 12px rgba(120, 200, 170, 0.3);
+        }
+        .action-btn.home-link:hover { box-shadow: 0 6px 16px rgba(120, 200, 170, 0.45); }
+        /* 그날 할 일(메모) 배지: 완료/전체 */
+        .memo-badge {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            min-width: 22px;
+            padding: 1px 4px;
+            border-radius: 8px;
+            font-size: 9px;
+            font-weight: 800;
+            line-height: 1.3;
+            text-align: center;
+            color: #fff;
+            background: linear-gradient(135deg, #FF8B9E, #FFB8C6);
+            box-shadow: 0 1px 3px rgba(255, 107, 138, 0.35);
+            pointer-events: none;
+            z-index: 2;
+        }
+        .memo-badge.all-done {
+            background: linear-gradient(135deg, #5CC9A0, #A8E6CF);
+            box-shadow: 0 1px 3px rgba(92, 201, 160, 0.4);
+        }
+        .memo-list { margin: 6px 0 0; padding: 0; list-style: none; }
+        .memo-list li { margin: 4px 0; }
+        .memo-list a {
+            display: block; padding: 6px 10px; border-radius: 8px; text-decoration: none;
+            background: #FFF5F7; color: #555; font-size: 14px; line-height: 1.5;
+        }
+        .memo-list a:hover { background: #FFE5EA; }
+        .memo-list a.done { color: #aaa; text-decoration: line-through; }
+        .memo-write-btn {
+            padding: 8px 16px; margin: 10px 0 0 6px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;
+            background: linear-gradient(135deg, #FFE5A8, #FFC93C); color: #fff;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .print-button {
+            display: none;
+        }
+
+        /* 월간 네비게이션 */
+        .month-navigation {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 24px;
+            margin: 40px 0 50px 0;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #FFC93C 0%, #FFD4E5 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(255, 201, 60, 0.25);
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255, 201, 60, 0.35);
+        }
+
+        .nav-btn:active {
+            transform: translateY(0);
+        }
+
+        .current-month-display {
+            font-size: 18px;
+            font-weight: 700;
+            color: #FF8B9E;
+            min-width: 180px;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        /* 캘린더 그리드 */
+        .months-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+            gap: 32px;
+            margin-bottom: 60px;
+        }
+
+        .months-grid.single-month {
+            grid-template-columns: 1fr;
+            max-width: 450px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .month-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .month-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
+        }
+
+        .month-header {
+            padding: 32px 24px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            min-height: 140px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .season-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            opacity: 0.3;
+            z-index: 0;
+        }
+
+        .spring { background: linear-gradient(135deg, #FFC93C 0%, #FFE5A8 100%); }
+        .summer { background: linear-gradient(135deg, #A8E6CF 0%, #D4F4E9 100%); }
+        .fall { background: linear-gradient(135deg, #FF8B9E 0%, #FFB8C6 100%); }
+        .winter { background: linear-gradient(135deg, #87CEEB 0%, #B0E0E6 100%); }
+
+        /* 겨울 - 복잡한 눈 애니메이션 */
+        .snowflake {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            opacity: 0.9;
+            animation: snow-fall-complex linear infinite;
+            filter: drop-shadow(0 0 3px rgba(255,255,255,0.9));
+        }
+
+        .snowflake::before {
+            content: '❄️';
+            position: absolute;
+            font-size: 18px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        @keyframes snow-fall-complex {
+            0% {
+                transform: translateY(-40px) translateX(0) rotate(0deg) scale(1);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.9;
+            }
+            90% {
+                opacity: 0.9;
+            }
+            100% {
+                transform: translateY(120px) translateX(30px) rotate(360deg) scale(0.8);
+                opacity: 0;
+            }
+        }
+
+        .snowman-container {
+            position: absolute;
+            bottom: 15px;
+            right: 20px;
+            width: 50px;
+            height: 60px;
+        }
+
+        .snowman {
+            width: 100%;
+            height: 100%;
+            animation: snowman-wave 3s ease-in-out infinite;
+            transform-origin: bottom;
+        }
+
+        @keyframes snowman-wave {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-3px) rotate(-2deg); }
+            50% { transform: translateY(-6px) rotate(0deg); }
+            75% { transform: translateY(-3px) rotate(2deg); }
+        }
+
+        /* 봄 - 부드러운 낙화 애니메이션 */
+        .cherry-blossom {
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            opacity: 0.8;
+            animation: blossom-flutter 5s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
+            filter: drop-shadow(0 2px 4px rgba(255,105,180,0.6));
+            font-size: 16px;
+        }
+
+        .cherry-blossom::before {
+            content: '🌸';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        @keyframes blossom-flutter {
+            0% {
+                transform: translateY(-40px) translateX(0) rotate(0deg) scale(1);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(120px) translateX(40px) rotate(720deg) scale(0.7);
+                opacity: 0;
+            }
+        }
+
+        .butterfly {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            animation: butterfly-graceful 6s ease-in-out infinite;
+            filter: drop-shadow(0 2px 4px rgba(255,105,180,0.6));
+            font-size: 22px;
+        }
+
+        .butterfly::before {
+            content: '🦋';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        /* 봄 - 새싹과 나무 */
+        .sprout {
+            position: absolute;
+            width: 20px;
+            height: 25px;
+            animation: sprout-grow 4s ease-in-out infinite;
+            filter: drop-shadow(0 2px 3px rgba(74,159,56,0.4));
+            font-size: 18px;
+        }
+
+        .sprout::before {
+            content: '🌱';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        @keyframes sprout-grow {
+            0%, 100% { transform: scaleY(1) opacity(0.8); }
+            50% { transform: scaleY(1.1) opacity(1); }
+        }
+
+        .tree {
+            position: absolute;
+            width: 35px;
+            height: 40px;
+            animation: tree-sway 3s ease-in-out infinite;
+            filter: drop-shadow(0 2px 4px rgba(74,159,56,0.5));
+            font-size: 32px;
+        }
+
+        .tree::before {
+            content: '🌳';
+            position: absolute;
+            top: 0;
+            right: 0;
+        }
+
+        @keyframes tree-sway {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-2deg); }
+            75% { transform: rotate(2deg); }
+        }
+
+        @keyframes butterfly-graceful {
+            0%, 100% { transform: translateX(0) translateY(0) rotate(0deg); }
+            15% { transform: translateX(25px) translateY(-15px) rotate(-15deg); }
+            30% { transform: translateX(35px) translateY(-5px) rotate(10deg); }
+            45% { transform: translateX(20px) translateY(15px) rotate(-10deg); }
+            60% { transform: translateX(-10px) translateY(20px) rotate(15deg); }
+            75% { transform: translateX(-30px) translateY(5px) rotate(-15deg); }
+        }
+
+        /* 여름 - 역동적 애니메이션 */
+        .sun {
+            position: absolute;
+            top: 8px;
+            right: 12px;
+            width: 55px;
+            height: 55px;
+            animation: sun-pulse 3s ease-in-out infinite;
+            filter: drop-shadow(0 4px 8px rgba(255,215,0,0.5));
+        }
+
+        .sun-circle {
+            width: 100%;
+            height: 100%;
+            animation: sun-rotate 25s linear infinite;
+        }
+
+        @keyframes sun-rotate {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(20deg); }
+        }
+
+        @keyframes sun-pulse {
+            0%, 100% { filter: brightness(1) drop-shadow(0 0 10px rgba(255,215,0,0.6)); }
+            50% { filter: brightness(1.2) drop-shadow(0 0 20px rgba(255,215,0,0.9)); }
+        }
+
+        .wave {
+            position: absolute;
+            bottom: 15px;
+            width: 100%;
+            height: 30px;
+            opacity: 0.3;
+        }
+
+        .wave svg {
+            width: 100%;
+            height: 100%;
+            animation: wave-motion 2s ease-in-out infinite;
+        }
+
+        @keyframes wave-motion {
+            0%, 100% { transform: translateX(0) scaleY(1); }
+            50% { transform: translateX(-20px) scaleY(1.1); }
+        }
+
+        .surfer {
+            position: absolute;
+            bottom: 15px;
+            right: 25px;
+            width: 40px;
+            height: 40px;
+            animation: surfer-ride 3.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) infinite;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+            font-size: 36px;
+        }
+
+        .surfer::before {
+            content: '🏄';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        @keyframes surfer-ride {
+            0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+            25% { transform: translateY(-12px) rotate(-8deg) scale(1); }
+            50% { transform: translateY(0) rotate(0deg) scale(1); }
+            75% { transform: translateY(-8px) rotate(8deg) scale(0.95); }
+        }
+
+        /* 가을 - 소용돌이 낙엽 */
+        .leaf {
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            animation: leaf-spiral 6s ease-in infinite;
+            filter: drop-shadow(0 2px 4px rgba(255,140,0,0.5));
+            font-size: 20px;
+        }
+
+        .leaf::before {
+            content: '🍂';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        @keyframes leaf-spiral {
+            0% {
+                transform: translateY(-40px) translateX(0) rotate(0deg) scale(1);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(120px) translateX(50px) rotate(720deg) scale(0.5);
+                opacity: 0;
+            }
+        }
+
+        .pumpkin {
+            position: absolute;
+            bottom: 15px;
+            right: 18px;
+            width: 42px;
+            height: 42px;
+            animation: pumpkin-bounce 4s cubic-bezier(0.68, -0.55, 0.265, 1.55) infinite;
+            filter: drop-shadow(0 4px 10px rgba(255,140,0,0.5));
+            font-size: 38px;
+        }
+
+        .pumpkin::before {
+            content: '🎃';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        @keyframes pumpkin-bounce {
+            0%, 100% { transform: translateY(0) scaleY(1); }
+            25% { transform: translateY(-15px) scaleY(0.9); }
+            50% { transform: translateY(0) scaleY(1) rotate(10deg); }
+            75% { transform: translateY(-10px) scaleY(0.95) rotate(-5deg); }
+        }
+
+        .month-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .month-number {
+            font-size: 48px;
+            font-weight: 900;
+            position: relative;
+            z-index: 1;
+            opacity: 0.9;
+        }
+
+        .month-body {
+            padding: 28px 24px;
+        }
+
+        .week-header {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .week-day {
+            text-align: center;
+            font-size: 11px;
+            font-weight: 700;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+
+        .day {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 500;
+            color: #666;
+            border-radius: 8px;
+            background: #f5f5f5;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            padding: 4px 2px;
+        }
+
+        .day:hover {
+            background: #e8e8e8;
+            color: #333;
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .day.empty {
+            background: transparent;
+            cursor: default;
+        }
+
+        .day.empty:hover {
+            background: transparent;
+            transform: none;
+        }
+
+        /* 요일별 색상 구분 */
+        .day.sunday {
+            color: #E63946;
+            font-weight: 600;
+        }
+
+        .day.sunday:not(.holiday):not(.memorial) {
+            background: rgba(230, 57, 70, 0.08);
+        }
+
+        .day.saturday {
+            color: #1D3557;
+            font-weight: 600;
+        }
+
+        .day.saturday:not(.holiday):not(.memorial) {
+            background: rgba(29, 53, 87, 0.08);
+        }
+
+        /* 오늘 날짜 하이라이트 */
+        .day.today {
+            background: linear-gradient(135deg, #FFE066 0%, #FFD93D 100%);
+            color: #FF6B35;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(255, 215, 61, 0.4);
+            transform: scale(1.08);
+        }
+
+        .day.today::before {
+            content: '⭐';
+            position: absolute;
+            top: -8px;
+            font-size: 12px;
+        }
+
+        .day.today:hover {
+            background: linear-gradient(135deg, #FFD854 0%, #FFC925 100%);
+            transform: scale(1.1);
+            box-shadow: 0 6px 16px rgba(255, 215, 61, 0.5);
+        }
+
+        /* 클릭 반응 */
+        .day:active {
+            transform: scale(0.98);
+        }
+
+        /* 공휴일 표시 */
+        .day.holiday {
+            background: linear-gradient(135deg, #FFB8C6 0%, #FFDAE0 100%);
+            color: #FF4D6D;
+            font-weight: 600;
+        }
+
+        .day.holiday:hover {
+            background: linear-gradient(135deg, #FFA8B8 0%, #FFCCD4 100%);
+            color: #FF2D52;
+        }
+
+        .day.memorial {
+            background: linear-gradient(135deg, #BFD7FF 0%, #D4E7FF 100%);
+            color: #0047AB;
+            font-weight: 600;
+        }
+
+        .day.memorial:hover {
+            background: linear-gradient(135deg, #A8CCFF 0%, #C4DEFF 100%);
+            color: #002855;
+        }
+
+        .lunar-date {
+            font-size: 8px;
+            color: rgba(255, 255, 255, 0.85);
+            margin-top: 2px;
+            display: none;
+            line-height: 1;
+        }
+
+        .day.holiday .lunar-date,
+        .day.memorial .lunar-date {
+            display: block;
+        }
+
+        /* 모달 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 90%;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #FFC93C 0%, #FF8B9E 50%, #A8E6CF 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .modal-body {
+            font-size: 16px;
+            color: #666;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        .modal-close {
+            background: linear-gradient(135deg, #FFC93C 0%, #FFD66A 100%);
+            color: white;
+            border: none;
+            padding: 12px 32px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .modal-close:hover {
+            transform: scale(1.05);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 40px 20px;
+            border-top: 2px solid rgba(255, 201, 60, 0.2);
+            margin-top: 60px;
+        }
+
+        .footer-text {
+            font-size: 13px;
+            color: #999;
+            margin-bottom: 20px;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-box {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+
+        .legend-holiday { background: linear-gradient(135deg, #FFB8C6, #FFDAE0); }
+        .legend-memorial { background: linear-gradient(135deg, #BFD7FF, #D4E7FF); }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 48px;
+            }
+
+            .months-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+            .print-button {
+                display: none;
+            }
+            .month-card {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 헤더 -->
+        <div class="header">
+            <div class="space-background">
+                <div class="deco-circle circle-1"></div>
+                <div class="deco-circle circle-2"></div>
+            </div>
+
+            <h1>2027</h1>
+
+            <div class="action-buttons">
+                <button class="action-btn" onclick="addSchedule()" title="새로운 일정을 추가합니다">➕ 일정 추가</button>
+                <button class="action-btn" onclick="deleteSchedule()" title="일정을 삭제합니다">🗑️ 일정 삭제</button>
+                <button class="action-btn" onclick="searchSchedule()" title="일정을 검색합니다">🔍 일정 검색</button>
+                <button class="action-btn" onclick="createNotification()" title="알림을 생성합니다">🔔 알림 생성</button>
+                <a class="action-btn memo-link" href="memo.html" title="메모장으로 이동합니다">📝 메모</a>
+                <a class="action-btn home-link" href="index.html" title="자기 소개 홈으로 이동합니다">🏠 홈</a>
+            </div>
+        </div>
+
+        <!-- 월간 네비게이션 -->
+        <div class="month-navigation">
+            <button class="nav-btn" onclick="previousMonth()">◀ 이전</button>
+            <div class="current-month-display">
+                <span id="currentMonthText">2027년 전체보기</span>
+            </div>
+            <button class="nav-btn" onclick="nextMonth()">다음 ▶</button>
+        </div>
+
+        <!-- 캘린더 그리드 -->
+        <div class="months-grid" id="monthsGrid"></div>
+
+        <!-- 푸터 -->
+        <div class="footer">
+            <div class="footer-text">🍀 사랑이 가득한 2027년 함께해요 🍀</div>
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-box legend-holiday"></div>
+                    <span>공휴일 (빨간색)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-box legend-memorial"></div>
+                    <span>기념일 (파란색)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 모달 -->
+    <div class="modal" id="dateModal">
+        <div class="modal-content">
+            <div class="modal-header" id="modalDate"></div>
+            <div class="modal-body" id="modalInfo"></div>
+            <button class="modal-close" onclick="closeModal()">닫기</button>
+        </div>
+    </div>
+
+    <script>
+        // 현재 표시 중인 월 (null = 전체보기)
+        let currentMonth = null;
+
+        // 오늘 날짜
+        const today = new Date(2026, 11, 5); // 2026년 12월 5일 (실제 현재 날짜로 설정됨)
+        const todayStr = `2027-12-05`; // 2027년에서 가장 가까운 날짜
+
+        // 2027년 공휴일 정의 (빨간색/파란색)
+        const holidays = {
+            '2027-01-01': { name: '신정', type: 'holiday', color: 'red' },
+            '2027-02-03': { name: '설날 연휴', type: 'holiday', color: 'red' },
+            '2027-02-04': { name: '설날', type: 'holiday', color: 'red' },
+            '2027-02-05': { name: '설날 연휴', type: 'holiday', color: 'red' },
+            '2027-03-01': { name: '삼일절', type: 'holiday', color: 'red' },
+            '2027-04-05': { name: '식목일', type: 'holiday', color: 'red' },
+            '2027-05-05': { name: '어린이날', type: 'holiday', color: 'red' },
+            '2027-05-15': { name: '부처님 오신 날', type: 'memorial', color: 'blue' },
+            '2027-06-06': { name: '현충일', type: 'memorial', color: 'blue' },
+            '2027-08-15': { name: '광복절', type: 'holiday', color: 'red' },
+            '2027-09-28': { name: '추석', type: 'holiday', color: 'red' },
+            '2027-09-29': { name: '추석', type: 'holiday', color: 'red' },
+            '2027-09-30': { name: '추석 연휴', type: 'holiday', color: 'red' },
+            '2027-10-03': { name: '개천절', type: 'holiday', color: 'red' },
+            '2027-10-09': { name: '한글날', type: 'holiday', color: 'red' },
+            '2027-12-25': { name: '크리스마스', type: 'holiday', color: 'red' }
+        };
+
+        // 2027년 음력 데이터 (모든 365일)
+        const lunarDates = {
+            '2027-01-01': '12.1.', '2027-01-02': '12.2.', '2027-01-03': '12.3.', '2027-01-04': '12.4.', '2027-01-05': '12.5.', '2027-01-06': '12.6.', '2027-01-07': '12.7.', '2027-01-08': '12.8.', '2027-01-09': '12.9.', '2027-01-10': '12.10.', '2027-01-11': '12.11.', '2027-01-12': '12.12.', '2027-01-13': '12.13.', '2027-01-14': '12.14.', '2027-01-15': '12.15.', '2027-01-16': '12.16.', '2027-01-17': '12.17.', '2027-01-18': '12.18.', '2027-01-19': '12.19.', '2027-01-20': '12.20.', '2027-01-21': '12.21.', '2027-01-22': '12.22.', '2027-01-23': '12.23.', '2027-01-24': '1.1.', '2027-01-25': '1.2.', '2027-01-26': '1.3.', '2027-01-27': '1.4.', '2027-01-28': '1.5.', '2027-01-29': '1.6.', '2027-01-30': '1.7.', '2027-01-31': '1.8.', '2027-02-01': '1.9.', '2027-02-02': '1.10.', '2027-02-03': '1.11.', '2027-02-04': '1.12.', '2027-02-05': '1.13.', '2027-02-06': '1.14.', '2027-02-07': '1.15.', '2027-02-08': '1.16.', '2027-02-09': '1.17.', '2027-02-10': '1.18.', '2027-02-11': '1.19.', '2027-02-12': '1.20.', '2027-02-13': '1.21.', '2027-02-14': '1.22.', '2027-02-15': '1.23.', '2027-02-16': '1.24.', '2027-02-17': '1.25.', '2027-02-18': '1.26.', '2027-02-19': '1.27.', '2027-02-20': '1.28.', '2027-02-21': '1.29.', '2027-02-22': '1.30.', '2027-02-23': '2.1.', '2027-02-24': '2.2.', '2027-02-25': '2.3.', '2027-02-26': '2.4.', '2027-02-27': '2.5.', '2027-02-28': '2.6.', '2027-03-01': '2.7.', '2027-03-02': '2.8.', '2027-03-03': '2.9.', '2027-03-04': '2.10.', '2027-03-05': '2.11.', '2027-03-06': '2.12.', '2027-03-07': '2.13.', '2027-03-08': '2.14.', '2027-03-09': '2.15.', '2027-03-10': '2.16.', '2027-03-11': '2.17.', '2027-03-12': '2.18.', '2027-03-13': '2.19.', '2027-03-14': '2.20.', '2027-03-15': '2.21.', '2027-03-16': '2.22.', '2027-03-17': '2.23.', '2027-03-18': '2.24.', '2027-03-19': '2.25.', '2027-03-20': '2.26.', '2027-03-21': '2.27.', '2027-03-22': '2.28.', '2027-03-23': '2.29.', '2027-03-24': '2.30.', '2027-03-25': '3.1.', '2027-03-26': '3.2.', '2027-03-27': '3.3.', '2027-03-28': '3.4.', '2027-03-29': '3.5.', '2027-03-30': '3.6.', '2027-03-31': '3.7.', '2027-04-01': '3.8.', '2027-04-02': '3.9.', '2027-04-03': '3.10.', '2027-04-04': '3.11.', '2027-04-05': '3.12.', '2027-04-06': '3.13.', '2027-04-07': '3.14.', '2027-04-08': '3.15.', '2027-04-09': '3.16.', '2027-04-10': '3.17.', '2027-04-11': '3.18.', '2027-04-12': '3.19.', '2027-04-13': '3.20.', '2027-04-14': '3.21.', '2027-04-15': '3.22.', '2027-04-16': '3.23.', '2027-04-17': '3.24.', '2027-04-18': '3.25.', '2027-04-19': '3.26.', '2027-04-20': '3.27.', '2027-04-21': '3.28.', '2027-04-22': '3.29.', '2027-04-23': '3.30.', '2027-04-24': '4.1.', '2027-04-25': '4.2.', '2027-04-26': '4.3.', '2027-04-27': '4.4.', '2027-04-28': '4.5.', '2027-04-29': '4.6.', '2027-04-30': '4.7.', '2027-05-01': '4.8.', '2027-05-02': '4.9.', '2027-05-03': '4.10.', '2027-05-04': '4.11.', '2027-05-05': '4.12.', '2027-05-06': '4.13.', '2027-05-07': '4.14.', '2027-05-08': '4.15.', '2027-05-09': '4.16.', '2027-05-10': '4.17.', '2027-05-11': '4.18.', '2027-05-12': '4.19.', '2027-05-13': '4.20.', '2027-05-14': '4.21.', '2027-05-15': '4.22.', '2027-05-16': '4.23.', '2027-05-17': '4.24.', '2027-05-18': '4.25.', '2027-05-19': '4.26.', '2027-05-20': '4.27.', '2027-05-21': '4.28.', '2027-05-22': '4.29.', '2027-05-23': '4.30.', '2027-05-24': '5.1.', '2027-05-25': '5.2.', '2027-05-26': '5.3.', '2027-05-27': '5.4.', '2027-05-28': '5.5.', '2027-05-29': '5.6.', '2027-05-30': '5.7.', '2027-05-31': '5.8.', '2027-06-01': '5.9.', '2027-06-02': '5.10.', '2027-06-03': '5.11.', '2027-06-04': '5.12.', '2027-06-05': '5.13.', '2027-06-06': '5.14.', '2027-06-07': '5.15.', '2027-06-08': '5.16.', '2027-06-09': '5.17.', '2027-06-10': '5.18.', '2027-06-11': '5.19.', '2027-06-12': '5.20.', '2027-06-13': '5.21.', '2027-06-14': '5.22.', '2027-06-15': '5.23.', '2027-06-16': '5.24.', '2027-06-17': '5.25.', '2027-06-18': '5.26.', '2027-06-19': '5.27.', '2027-06-20': '5.28.', '2027-06-21': '5.29.', '2027-06-22': '6.1.', '2027-06-23': '6.2.', '2027-06-24': '6.3.', '2027-06-25': '6.4.', '2027-06-26': '6.5.', '2027-06-27': '6.6.', '2027-06-28': '6.7.', '2027-06-29': '6.8.', '2027-06-30': '6.9.', '2027-07-01': '6.10.', '2027-07-02': '6.11.', '2027-07-03': '6.12.', '2027-07-04': '6.13.', '2027-07-05': '6.14.', '2027-07-06': '6.15.', '2027-07-07': '6.16.', '2027-07-08': '6.17.', '2027-07-09': '6.18.', '2027-07-10': '6.19.', '2027-07-11': '6.20.', '2027-07-12': '6.21.', '2027-07-13': '6.22.', '2027-07-14': '6.23.', '2027-07-15': '6.24.', '2027-07-16': '6.25.', '2027-07-17': '6.26.', '2027-07-18': '6.27.', '2027-07-19': '6.28.', '2027-07-20': '6.29.', '2027-07-21': '7.1.', '2027-07-22': '7.2.', '2027-07-23': '7.3.', '2027-07-24': '7.4.', '2027-07-25': '7.5.', '2027-07-26': '7.6.', '2027-07-27': '7.7.', '2027-07-28': '7.8.', '2027-07-29': '7.9.', '2027-07-30': '7.10.', '2027-07-31': '7.11.', '2027-08-01': '7.12.', '2027-08-02': '7.13.', '2027-08-03': '7.14.', '2027-08-04': '7.15.', '2027-08-05': '7.16.', '2027-08-06': '7.17.', '2027-08-07': '7.18.', '2027-08-08': '7.19.', '2027-08-09': '7.20.', '2027-08-10': '7.21.', '2027-08-11': '7.22.', '2027-08-12': '7.23.', '2027-08-13': '7.24.', '2027-08-14': '7.25.', '2027-08-15': '7.26.', '2027-08-16': '7.27.', '2027-08-17': '7.28.', '2027-08-18': '7.29.', '2027-08-19': '7.30.', '2027-08-20': '8.1.', '2027-08-21': '8.2.', '2027-08-22': '8.3.', '2027-08-23': '8.4.', '2027-08-24': '8.5.', '2027-08-25': '8.6.', '2027-08-26': '8.7.', '2027-08-27': '8.8.', '2027-08-28': '8.9.', '2027-08-29': '8.10.', '2027-08-30': '8.11.', '2027-08-31': '8.12.', '2027-09-01': '8.13.', '2027-09-02': '8.14.', '2027-09-03': '8.15.', '2027-09-04': '8.16.', '2027-09-05': '8.17.', '2027-09-06': '8.18.', '2027-09-07': '8.19.', '2027-09-08': '8.20.', '2027-09-09': '8.21.', '2027-09-10': '8.22.', '2027-09-11': '8.23.', '2027-09-12': '8.24.', '2027-09-13': '8.25.', '2027-09-14': '8.26.', '2027-09-15': '8.27.', '2027-09-16': '8.28.', '2027-09-17': '8.29.', '2027-09-18': '9.1.', '2027-09-19': '9.2.', '2027-09-20': '9.3.', '2027-09-21': '9.4.', '2027-09-22': '9.5.', '2027-09-23': '9.6.', '2027-09-24': '9.7.', '2027-09-25': '9.8.', '2027-09-26': '9.9.', '2027-09-27': '9.10.', '2027-09-28': '9.11.', '2027-09-29': '9.12.', '2027-09-30': '9.13.', '2027-10-01': '9.14.', '2027-10-02': '9.15.', '2027-10-03': '9.16.', '2027-10-04': '9.17.', '2027-10-05': '9.18.', '2027-10-06': '9.19.', '2027-10-07': '9.20.', '2027-10-08': '9.21.', '2027-10-09': '9.22.', '2027-10-10': '9.23.', '2027-10-11': '9.24.', '2027-10-12': '9.25.', '2027-10-13': '9.26.', '2027-10-14': '9.27.', '2027-10-15': '9.28.', '2027-10-16': '9.29.', '2027-10-17': '9.30.', '2027-10-18': '10.1.', '2027-10-19': '10.2.', '2027-10-20': '10.3.', '2027-10-21': '10.4.', '2027-10-22': '10.5.', '2027-10-23': '10.6.', '2027-10-24': '10.7.', '2027-10-25': '10.8.', '2027-10-26': '10.9.', '2027-10-27': '10.10.', '2027-10-28': '10.11.', '2027-10-29': '10.12.', '2027-10-30': '10.13.', '2027-10-31': '10.14.', '2027-11-01': '10.15.', '2027-11-02': '10.16.', '2027-11-03': '10.17.', '2027-11-04': '10.18.', '2027-11-05': '10.19.', '2027-11-06': '10.20.', '2027-11-07': '10.21.', '2027-11-08': '10.22.', '2027-11-09': '10.23.', '2027-11-10': '10.24.', '2027-11-11': '10.25.', '2027-11-12': '10.26.', '2027-11-13': '10.27.', '2027-11-14': '10.28.', '2027-11-15': '10.29.', '2027-11-16': '10.30.', '2027-11-17': '11.1.', '2027-11-18': '11.2.', '2027-11-19': '11.3.', '2027-11-20': '11.4.', '2027-11-21': '11.5.', '2027-11-22': '11.6.', '2027-11-23': '11.7.', '2027-11-24': '11.8.', '2027-11-25': '11.9.', '2027-11-26': '11.10.', '2027-11-27': '11.11.', '2027-11-28': '11.12.', '2027-11-29': '11.13.', '2027-11-30': '11.14.', '2027-12-01': '11.15.', '2027-12-02': '11.16.', '2027-12-03': '11.17.', '2027-12-04': '11.18.', '2027-12-05': '11.19.', '2027-12-06': '11.20.', '2027-12-07': '11.21.', '2027-12-08': '11.22.', '2027-12-09': '11.23.', '2027-12-10': '11.24.', '2027-12-11': '11.25.', '2027-12-12': '11.26.', '2027-12-13': '11.27.', '2027-12-14': '11.28.', '2027-12-15': '11.29.', '2027-12-16': '11.30.', '2027-12-17': '12.1.', '2027-12-18': '12.2.', '2027-12-19': '12.3.', '2027-12-20': '12.4.', '2027-12-21': '12.5.', '2027-12-22': '12.6.', '2027-12-23': '12.7.', '2027-12-24': '12.8.', '2027-12-25': '12.9.', '2027-12-26': '12.10.', '2027-12-27': '12.11.', '2027-12-28': '12.12.', '2027-12-29': '12.13.', '2027-12-30': '12.14.', '2027-12-31': '12.15.'
+        };
+
+        const monthNames = [
+            'January', 'February', 'March', 'April', 'May', 'June',
+            'July', 'August', 'September', 'October', 'November', 'December'
+        ];
+
+        const seasonClasses = ['winter', 'winter', 'spring', 'spring', 'spring', 'summer',
+                              'summer', 'summer', 'fall', 'fall', 'fall', 'winter'];
+
+        // 계절 테마 HTML 생성 (고퀄리티 애니메이션)
+        function getSeasonTheme(month) {
+            const winterTheme = `
+                <div class="snowflake" style="left: 10%; animation-duration: 3.5s; animation-delay: 0s;"></div>
+                <div class="snowflake" style="left: 25%; animation-duration: 4.2s; animation-delay: 0.5s;"></div>
+                <div class="snowflake" style="left: 40%; animation-duration: 3.8s; animation-delay: 1s;"></div>
+                <div class="snowflake" style="left: 55%; animation-duration: 4.5s; animation-delay: 0.3s;"></div>
+                <div class="snowflake" style="left: 70%; animation-duration: 3.9s; animation-delay: 1.2s;"></div>
+                <div class="snowflake" style="left: 85%; animation-duration: 4.1s; animation-delay: 0.8s;"></div>
+                <div class="snowman-container">
+                    <svg class="snowman" viewBox="0 0 50 60" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="25" cy="15" r="10" fill="white" stroke="#E0E0E0" stroke-width="0.5" opacity="0.9"/>
+                        <circle cx="25" cy="35" r="13" fill="white" stroke="#E0E0E0" stroke-width="0.5" opacity="0.9"/>
+                        <circle cx="25" cy="55" r="15" fill="white" stroke="#E0E0E0" stroke-width="0.5" opacity="0.9"/>
+                        <circle cx="22" cy="12" r="1.5" fill="black" opacity="0.8"/>
+                        <circle cx="28" cy="12" r="1.5" fill="black" opacity="0.8"/>
+                        <circle cx="25" cy="17" r="1.2" fill="#FF8C00" opacity="0.9"/>
+                        <circle cx="20" cy="33" r="1" fill="black"/>
+                        <circle cx="25" cy="33" r="1" fill="black"/>
+                        <circle cx="30" cy="33" r="1" fill="black"/>
+                    </svg>
+                </div>
+            `;
+
+            const springTheme = `
+                <div class="cherry-blossom" style="left: 10%; animation-delay: 0s;"></div>
+                <div class="cherry-blossom" style="left: 30%; animation-delay: 1.2s;"></div>
+                <div class="cherry-blossom" style="left: 50%; animation-delay: 0.6s;"></div>
+                <div class="cherry-blossom" style="left: 70%; animation-delay: 1.8s;"></div>
+                <div class="cherry-blossom" style="left: 20%; animation-delay: 2.4s;"></div>
+                <div class="sprout" style="left: 15%; bottom: 30px; animation-delay: 0s;"></div>
+                <div class="sprout" style="left: 40%; bottom: 25px; animation-delay: 0.8s;"></div>
+                <div class="sprout" style="left: 65%; bottom: 28px; animation-delay: 1.6s;"></div>
+                <div class="tree" style="right: 20px; bottom: 15px;"></div>
+            `;
+
+            const summerTheme = `
+                <div class="sun">
+                    <svg class="sun-circle" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="30" cy="30" r="20" fill="#FFD700" opacity="0.95"/>
+                        <circle cx="30" cy="30" r="18" fill="#FFEB3B" opacity="0.8"/>
+                        <circle cx="30" cy="30" r="15" fill="#FFF59D" opacity="0.7"/>
+                    </svg>
+                </div>
+                <div class="wave">
+                    <svg viewBox="0 0 200 30" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M0,15 Q50,5 100,15 T200,15" fill="none" stroke="#87CEEB" stroke-width="2" opacity="0.4"/>
+                        <path d="M0,22 Q50,12 100,22 T200,22" fill="none" stroke="#87CEEB" stroke-width="1.5" opacity="0.3"/>
+                    </svg>
+                </div>
+                <div class="surfer"></div>
+                <div style="position: absolute; bottom: 10px; left: 15px; font-size: 32px; animation: float 3s ease-in-out infinite; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));">🏖️</div>
+            `;
+
+            const fallTheme = `
+                <div class="leaf" style="left: 12%; animation-delay: 0s;"></div>
+                <div class="leaf" style="left: 28%; animation-delay: 1.5s;"></div>
+                <div class="leaf" style="left: 44%; animation-delay: 0.8s;"></div>
+                <div class="leaf" style="left: 60%; animation-delay: 1.2s;"></div>
+                <div class="leaf" style="left: 76%; animation-delay: 2s;"></div>
+                <div class="pumpkin"></div>
+            `;
+
+            if (month <= 2 || month === 12) return winterTheme;
+            if (month >= 3 && month <= 5) return springTheme;
+            if (month >= 6 && month <= 8) return summerTheme;
+            return fallTheme;
+        }
+
+        function getDaysInMonth(year, month) {
+            return new Date(year, month, 0).getDate();
+        }
+
+        function getFirstDayOfMonth(year, month) {
+            return new Date(year, month - 1, 1).getDay();
+        }
+
+        function getLunarDate(dateStr) {
+            return lunarDates[dateStr] || '';
+        }
+
+        // 월간 네비게이션 함수
+        function previousMonth() {
+            if (currentMonth === null) return; // 전체보기 상태에서는 이전 불가
+            if (currentMonth === 1) {
+                currentMonth = null; // 1월의 이전은 전체보기
+            } else {
+                currentMonth--;
+            }
+            updateCalendarDisplay();
+        }
+
+        function nextMonth() {
+            if (currentMonth === null) {
+                currentMonth = 1; // 전체보기에서 다음은 1월
+            } else if (currentMonth === 12) {
+                currentMonth = null; // 12월의 다음은 전체보기
+            } else {
+                currentMonth++;
+            }
+            updateCalendarDisplay();
+        }
+
+        function updateCalendarDisplay() {
+            const grid = document.getElementById('monthsGrid');
+            const displayText = document.getElementById('currentMonthText');
+
+            if (currentMonth === null) {
+                displayText.textContent = '2027년 전체보기';
+                grid.classList.remove('single-month');
+            } else {
+                displayText.textContent = `${currentMonth}월 (${monthNames[currentMonth - 1]})`;
+                grid.classList.add('single-month');
+            }
+
+            createCalendar();
+        }
+
+        function createCalendar() {
+            const grid = document.getElementById('monthsGrid');
+            grid.innerHTML = ''; // 기존 내용 초기화
+
+            // 날짜별 할 일 개수 { 'YYYY-MM-DD': { done, total } } (memo:YYYY-MM-DD 키에서 읽음)
+            const memoCounts = {};
+            loadMemos().forEach(m => {
+                const c = memoCounts[m.date] || (memoCounts[m.date] = { done: 0, total: 0 });
+                c.total++;
+                if (isMemoDone(m)) c.done++;
+            });
+            const startMonth = currentMonth === null ? 1 : currentMonth;
+            const endMonth = currentMonth === null ? 12 : currentMonth;
+
+            for (let month = startMonth; month <= endMonth; month++) {
+                const daysInMonth = getDaysInMonth(2027, month);
+                const firstDay = getFirstDayOfMonth(2027, month);
+
+                const monthCard = document.createElement('div');
+                monthCard.className = 'month-card';
+
+                const monthHeader = document.createElement('div');
+                monthHeader.className = `month-header ${seasonClasses[month - 1]}`;
+                monthHeader.innerHTML = `
+                    <div class="season-bg">
+                        ${getSeasonTheme(month)}
+                    </div>
+                    <div class="month-title" style="position: relative; z-index: 1;">${monthNames[month - 1]}</div>
+                    <div class="month-number" style="position: relative; z-index: 1;">${month.toString().padStart(2, '0')}</div>
+                `;
+
+                const monthBody = document.createElement('div');
+                monthBody.className = 'month-body';
+
+                const weekHeader = document.createElement('div');
+                weekHeader.className = 'week-header';
+                const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+                dayNames.forEach(day => {
+                    const dayElement = document.createElement('div');
+                    dayElement.className = 'week-day';
+                    dayElement.textContent = day;
+                    weekHeader.appendChild(dayElement);
+                });
+
+                const daysGrid = document.createElement('div');
+                daysGrid.className = 'days-grid';
+
+                // 빈 칸 채우기
+                for (let i = 0; i < firstDay; i++) {
+                    const emptyDay = document.createElement('div');
+                    emptyDay.className = 'day empty';
+                    daysGrid.appendChild(emptyDay);
+                }
+
+                // 날짜 채우기
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const dateStr = `2027-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
+                    const dayElement = document.createElement('div');
+                    dayElement.className = 'day';
+
+                    // 요일 계산 (0=Sunday, 1=Monday, ..., 6=Saturday)
+                    const dateObj = new Date(2027, month - 1, day);
+                    const dayOfWeek = dateObj.getDay();
+
+                    // 요일별 색상 추가
+                    if (dayOfWeek === 0) {
+                        dayElement.classList.add('sunday'); // 일요일
+                    } else if (dayOfWeek === 6) {
+                        dayElement.classList.add('saturday'); // 토요일
+                    }
+
+                    // 공휴일/기념일 추가
+                    const holiday = holidays[dateStr];
+                    if (holiday) {
+                        dayElement.classList.add(holiday.type);
+                    }
+
+                    // 오늘 날짜 하이라이트
+                    if (dateStr === todayStr) {
+                        dayElement.classList.add('today');
+                    }
+
+                    const lunarDate = getLunarDate(dateStr);
+
+                    dayElement.innerHTML = `${day}${lunarDate ? `<div class="lunar-date">${lunarDate}</div>` : ''}`;
+
+                    // 그날 할 일이 있으면 "완료/전체" 배지 표시 (예: 2/3)
+                    const count = memoCounts[dateStr];
+                    if (count) {
+                        dayElement.classList.add('has-memo');
+                        const badge = document.createElement('span');
+                        badge.className = 'memo-badge' + (count.done === count.total ? ' all-done' : '');
+                        badge.textContent = `${count.done}/${count.total}`;
+                        dayElement.title = `할 일: 완료 ${count.done} · 전체 ${count.total}`;
+                        dayElement.appendChild(badge);
+                    }
+
+                    dayElement.onclick = () => openModal(dateStr, day, month, holiday, lunarDate);
+                    daysGrid.appendChild(dayElement);
+                }
+
+                monthBody.appendChild(weekHeader);
+                monthBody.appendChild(daysGrid);
+                monthCard.appendChild(monthHeader);
+                monthCard.appendChild(monthBody);
+                grid.appendChild(monthCard);
+            }
+        }
+
+        function openModal(dateStr, day, month, holiday, lunarDate) {
+            const modal = document.getElementById('dateModal');
+            const modalDate = document.getElementById('modalDate');
+            const modalInfo = document.getElementById('modalInfo');
+
+            const monthName = monthNames[month - 1];
+            const dateDisplay = `${monthName} ${day}, 2027`;
+
+            modalDate.textContent = dateDisplay;
+
+            let infoText = `<strong>양력:</strong> ${dateDisplay}<br>`;
+            if (lunarDate) {
+                infoText += `<strong>음력:</strong> ${lunarDate}<br>`;
+            }
+            if (holiday) {
+                const typeName = holiday.type === 'holiday' ? '공휴일' : '기념일';
+                const colorName = holiday.color === 'red' ? '(빨간색)' : '(파란색)';
+                infoText += `<strong>${typeName} ${colorName}:</strong> ${holiday.name}<br>`;
+            } else {
+                infoText += `<strong>일반 날짜</strong><br>`;
+            }
+
+            // 이 날짜의 일정 표시
+            if (schedules[dateStr] && schedules[dateStr].length > 0) {
+                infoText += `<br><strong>📋 일정:</strong><br>`;
+                schedules[dateStr].forEach((schedule, idx) => {
+                    infoText += `${idx + 1}. ${schedule.title}<br>`;
+                });
+            } else {
+                infoText += `<br><strong>일정 없음</strong>`;
+            }
+
+            // 이 날짜의 메모 (memo.html과 연동). 예전 할 일 형식 {text, done}도 함께 표시
+            const dayMemos = loadMemos().filter(m => m.date === dateStr);
+            if (dayMemos.length > 0) {
+                const doneCount = dayMemos.filter(isMemoDone).length;
+                infoText += `<br><strong>📝 메모 (완료 ${doneCount} · 전체 ${dayMemos.length}):</strong><ul class="memo-list">`;
+                // 완료하지 않은 일 먼저, 완료한 일은 아래로
+                dayMemos.sort((a, b) => isMemoDone(a) - isMemoDone(b)).forEach(m => {
+                    const done = isMemoDone(m);
+                    let raw = typeof m.text === 'string'
+                        ? m.text
+                        : (m.title || (m.content || '').slice(0, 30) || '(제목 없음)');
+                    if (raw.startsWith('✅ ')) raw = raw.slice(2);
+                    // 그 날짜의 메모 화면으로 이동 (memo.html?date=YYYY-MM-DD), 해당 메모 강조
+                    const href = `memo.html?date=${dateStr}` + (m.id != null ? `&focus=${encodeURIComponent(m.id)}` : '');
+                    infoText += `<li><a href="${href}" class="${done ? 'done' : ''}">${done ? '✅' : '⬜'} ${m.pinned ? '📌 ' : ''}${escapeHtml(raw)}</a></li>`;
+                });
+                infoText += `</ul>`;
+            }
+
+            infoText += `<br><br><button onclick="addScheduleForDate('${dateStr}')" style="padding: 8px 16px; background: linear-gradient(135deg, #FFB8C6, #FFDAE0); color: #FF4D6D; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; margin-top: 10px;">+ 일정 추가</button>`;
+            infoText += `<button class="memo-write-btn" onclick="location.href='memo.html?date=${dateStr}'">📝 이 날 메모 보기 · 쓰기</button>`;
+
+            modalInfo.innerHTML = infoText;
+            modal.classList.add('active');
+        }
+
+        function addScheduleForDate(dateStr) {
+            const title = prompt('일정 제목을 입력하세요:');
+            if (!title) return;
+
+            if (!schedules[dateStr]) {
+                schedules[dateStr] = [];
+            }
+            schedules[dateStr].push({
+                title: title,
+                createdAt: new Date().toLocaleString('ko-KR')
+            });
+            saveSchedules();
+
+            // 모달 업데이트
+            const dateArr = dateStr.split('-');
+            const month = parseInt(dateArr[1]);
+            const day = parseInt(dateArr[2]);
+            const holiday = holidays[dateStr];
+            const lunarDate = getLunarDate(dateStr);
+
+            openModal(dateStr, day, month, holiday, lunarDate);
+            alert(`✅ "${title}" 일정이 추가되었습니다!`);
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('dateModal');
+            modal.classList.remove('active');
+        }
+
+        // 모달 외부 클릭 시 닫기
+        window.onclick = function(event) {
+            const modal = document.getElementById('dateModal');
+            if (event.target === modal) {
+                modal.classList.remove('active');
+            }
+        }
+
+        // ESC 키로 모달 닫기
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeModal();
+            }
+        });
+
+        // 일정 데이터 관리
+        let schedules = JSON.parse(localStorage.getItem('schedules2027') || '{}');
+
+        function saveSchedules() {
+            localStorage.setItem('schedules2027', JSON.stringify(schedules));
+        }
+
+        // 액션 버튼 함수들
+        function addSchedule() {
+            const dateStr = prompt('📝 일정을 추가할 날짜를 입력하세요:\n(예: 2027-01-15)');
+            if (!dateStr) return;
+
+            const title = prompt('일정 제목을 입력하세요:');
+            if (!title) return;
+
+            if (!schedules[dateStr]) {
+                schedules[dateStr] = [];
+            }
+            schedules[dateStr].push({
+                title: title,
+                createdAt: new Date().toLocaleString('ko-KR')
+            });
+            saveSchedules();
+            alert(`✅ ${dateStr}에 "${title}" 일정이 추가되었습니다!`);
+        }
+
+        function deleteSchedule() {
+            const dateStr = prompt('❌ 삭제할 일정의 날짜를 입력하세요:\n(예: 2027-01-15)');
+            if (!dateStr || !schedules[dateStr]) {
+                alert('해당 날짜의 일정이 없습니다.');
+                return;
+            }
+
+            if (schedules[dateStr].length === 0) {
+                alert('삭제할 일정이 없습니다.');
+                return;
+            }
+
+            if (schedules[dateStr].length === 1) {
+                delete schedules[dateStr];
+                saveSchedules();
+                alert(`✅ ${dateStr}의 모든 일정이 삭제되었습니다!`);
+            } else {
+                let scheduleList = schedules[dateStr].map((s, i) => `${i + 1}. ${s.title}`).join('\n');
+                const idx = prompt(`❌ 삭제할 일정을 선택하세요:\n\n${scheduleList}\n\n(번호 입력)`);
+                if (idx && !isNaN(idx) && idx > 0 && idx <= schedules[dateStr].length) {
+                    const deleted = schedules[dateStr].splice(idx - 1, 1);
+                    saveSchedules();
+                    alert(`✅ "${deleted[0].title}" 일정이 삭제되었습니다!`);
+                }
+            }
+        }
+
+        function searchSchedule() {
+            const keyword = prompt('🔍 검색할 키워드를 입력하세요:');
+            if (!keyword) return;
+
+            let results = [];
+            for (let date in schedules) {
+                schedules[date].forEach(schedule => {
+                    if (schedule.title.includes(keyword)) {
+                        results.push(`${date}: ${schedule.title}`);
+                    }
+                });
+            }
+
+            if (results.length === 0) {
+                alert(`🔍 "${keyword}"에 대한 검색 결과가 없습니다.`);
+            } else {
+                alert(`🔍 검색 결과 (${results.length}개):\n\n${results.join('\n')}`);
+            }
+        }
+
+        function createNotification() {
+            const dateStr = prompt('🔔 알림을 설정할 날짜를 입력하세요:\n(예: 2027-01-15)');
+            if (!dateStr) return;
+
+            const time = prompt('알림 시간을 입력하세요:\n(예: 09:00)');
+            if (!time) return;
+
+            const message = prompt('알림 메시지를 입력하세요:');
+            if (!message) return;
+
+            if (!schedules[dateStr]) {
+                schedules[dateStr] = [];
+            }
+            schedules[dateStr].push({
+                title: `🔔 [알림] ${message}`,
+                time: time,
+                createdAt: new Date().toLocaleString('ko-KR')
+            });
+            saveSchedules();
+            alert(`✅ ${dateStr} ${time}에 알림이 설정되었습니다!\n메시지: "${message}"`);
+        }
+
+        // ===== 메모장(memo.html) 연동 =====
+        // memo.html이 localStorage 'memo:YYYY-MM-DD' 키에 날짜별로 저장한 메모를 읽어 옴 (2027년만)
+        const MEMO_KEY_RE = /^memo:(2027-\d{2}-\d{2})$/;
+        function loadMemos() {
+            const list = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                const match = key && key.match(MEMO_KEY_RE);
+                if (!match) continue;
+                try {
+                    const arr = JSON.parse(localStorage.getItem(key) || '[]');
+                    if (Array.isArray(arr)) {
+                        arr.forEach(m => { if (m && typeof m === 'object') list.push(Object.assign({}, m, { date: match[1] })); });
+                    }
+                } catch (e) { /* 깨진 키는 건너뜀 */ }
+            }
+            return list;
+        }
+
+        // 완료 여부: done 값. (예전 변환으로 제목 앞에 "✅ "만 붙어 있는 항목도 완료로 봄)
+        function isMemoDone(m) {
+            if (typeof m.done === 'boolean') return m.done;
+            return typeof m.title === 'string' && m.title.startsWith('✅ ');
+        }
+
+        function escapeHtml(s) {
+            return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        // cal.html#2027-03-05 처럼 열면 그 달로 이동하고 날짜 창을 띄움
+        function openFromHash() {
+            const m = decodeURIComponent(location.hash.slice(1)).match(/^2027-(\d{2})-(\d{2})$/);
+            if (!m) return false;
+            const month = parseInt(m[1], 10);
+            const day = parseInt(m[2], 10);
+            if (month < 1 || month > 12 || day < 1 || day > getDaysInMonth(2027, month)) return false;
+            const dateStr = `2027-${m[1]}-${m[2]}`;
+            currentMonth = month;
+            updateCalendarDisplay();
+            openModal(dateStr, day, month, holidays[dateStr], getLunarDate(dateStr));
+            return true;
+        }
+
+        // 다른 탭에서 메모가 바뀌면 달력 점 다시 그리기
+        window.addEventListener('storage', function(event) {
+            if (event.key === null || /^memo:/.test(event.key)) createCalendar();
+        });
+        window.addEventListener('hashchange', openFromHash);
+
+        // 페이지 로드 시 캘린더 생성
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!openFromHash()) updateCalendarDisplay();
+        });
+    </script>
+</body>
+</html>
